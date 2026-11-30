@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Practica 4 - Reglas encadenadas. Bastion y servidor de aplicacion con grupos de seguridad encadenados.
+
+Parameters:
+  MiIP:
+    Type: String
+    Description: IP publica desde la que se permite SSH al bastion (formato x.x.x.x/32)
+  AmiBastion:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  AmiApp:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{ Key: Name, Value: vpc-pln }]
+
+  Igw:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{ Key: Name, Value: igw-pln }]
+
+  IgwAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref Igw
+
+  SubredPublica:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: us-east-1a
+      MapPublicIpOnLaunch: true
+      Tags: [{ Key: Name, Value: sub-pln-publica }]
+
+  TablaRutas:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{ Key: Name, Value: rtb-pln-publica }]
+
+  RutaInternet:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttach
+    Properties:
+      RouteTableId: !Ref TablaRutas
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Igw
+
+  AsocTabla:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredPublica
+      RouteTableId: !Ref TablaRutas
+
+  GsBastion:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: gs_bastion
+      GroupDescription: SSH al bastion desde mi IP
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: !Ref MiIP, Description: SSH desde mi IP }
+      Tags: [{ Key: Name, Value: gs_bastion }]
+
+  GsMiApp:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: miapp-lopez-pau
+      GroupDescription: HTTPS desde cualquier origen y SSH solo desde gs_bastion
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS publico }
+        - { IpProtocol: tcp, FromPort: 22, ToPort: 22, SourceSecurityGroupId: !Ref GsBastion, Description: SSH solo desde el bastion }
+      Tags: [{ Key: Name, Value: miapp-lopez-pau }]
+
+  Bastion:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref AmiBastion
+      InstanceType: t3.micro
+      KeyName: labsuser
+      SubnetId: !Ref SubredPublica
+      PrivateIpAddress: 10.0.1.20
+      SecurityGroupIds: [!Ref GsBastion]
+      Tags: [{ Key: Name, Value: SSHServer }]
+
+  MiApp:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref AmiApp
+      InstanceType: t3.micro
+      KeyName: vockey2
+      SubnetId: !Ref SubredPublica
+      PrivateIpAddress: 10.0.1.30
+      SecurityGroupIds: [!Ref GsMiApp]
+      IamInstanceProfile: LabInstanceProfile
+      Tags: [{ Key: Name, Value: mi_app }]
+
+  IpElastica:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref MiApp
+      Tags: [{ Key: Name, Value: eip-pln-miapp }]
+
+Outputs:
+  BastionIP:
+    Value: !GetAtt Bastion.PublicIp
+  MiAppIP:
+    Value: !Ref IpElastica
+  GsBastionId:
+    Value: !Ref GsBastion
+  GsMiAppId:
+    Value: !Ref GsMiApp

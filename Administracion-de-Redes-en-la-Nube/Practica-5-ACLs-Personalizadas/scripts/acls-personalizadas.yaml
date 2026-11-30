@@ -1,0 +1,139 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Practica 5 - ACLs personalizadas. Dos subredes publicas, una protegida con grupo de seguridad y otra con NACL.
+
+Parameters:
+  MiIP:
+    Type: String
+    Description: IP publica desde la que se hace el ping (formato x.x.x.x/32)
+  Ami:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.1.0.0/16
+      Tags: [{ Key: Name, Value: vpc-pln-nacl }]
+
+  Igw:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{ Key: Name, Value: igw-pln-nacl }]
+
+  IgwAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref Igw
+
+  TablaRutas:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{ Key: Name, Value: rtb-pln-nacl }]
+
+  RutaInternet:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttach
+    Properties:
+      RouteTableId: !Ref TablaRutas
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Igw
+
+  # Subred A: el ping se controla con el grupo de seguridad (NACL por defecto, que lo permite todo)
+  SubredA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.1.1.0/24
+      AvailabilityZone: us-east-1a
+      MapPublicIpOnLaunch: true
+      Tags: [{ Key: Name, Value: sub-pln-sg }]
+
+  # Subred B: el ping se controla con una NACL personalizada
+  SubredB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.1.2.0/24
+      AvailabilityZone: us-east-1b
+      MapPublicIpOnLaunch: true
+      Tags: [{ Key: Name, Value: sub-pln-nacl }]
+
+  AsocA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredA
+      RouteTableId: !Ref TablaRutas
+
+  AsocB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredB
+      RouteTableId: !Ref TablaRutas
+
+  # Grupo de seguridad con ICMP solo de entrada y sin ninguna regla de salida
+  GsPing:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: sec-pln-ping
+      GroupDescription: ICMP de entrada desde mi IP y ninguna regla de salida
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: icmp, FromPort: -1, ToPort: -1, CidrIp: !Ref MiIP, Description: Ping desde mi IP }
+      SecurityGroupEgress:
+        - { IpProtocol: "-1", CidrIp: 127.0.0.1/32, Description: Sin salida real }
+      Tags: [{ Key: Name, Value: sec-pln-ping }]
+
+  # NACL personalizada: de momento solo la regla de entrada para ICMP
+  Nacl:
+    Type: AWS::EC2::NetworkAcl
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{ Key: Name, Value: acl-pln }]
+
+  NaclEntradaIcmp:
+    Type: AWS::EC2::NetworkAclEntry
+    Properties:
+      NetworkAclId: !Ref Nacl
+      RuleNumber: 100
+      Egress: false
+      Protocol: 1
+      Icmp: { Code: -1, Type: -1 }
+      RuleAction: allow
+      CidrBlock: !Ref MiIP
+
+  AsocNacl:
+    Type: AWS::EC2::SubnetNetworkAclAssociation
+    Properties:
+      SubnetId: !Ref SubredB
+      NetworkAclId: !Ref Nacl
+
+  Ec2Sg:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      SubnetId: !Ref SubredA
+      SecurityGroupIds: [!Ref GsPing]
+      Tags: [{ Key: Name, Value: ec2-pln-sg }]
+
+  Ec2Nacl:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      SubnetId: !Ref SubredB
+      SecurityGroupIds: [!Ref GsPing]
+      Tags: [{ Key: Name, Value: ec2-pln-nacl }]
+
+Outputs:
+  IpSg:
+    Value: !GetAtt Ec2Sg.PublicIp
+  IpNacl:
+    Value: !GetAtt Ec2Nacl.PublicIp
+  NaclId:
+    Value: !Ref Nacl
+  GsPingId:
+    Value: !Ref GsPing
