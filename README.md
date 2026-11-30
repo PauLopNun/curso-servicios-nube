@@ -68,7 +68,7 @@ Cada asignatura tiene su carpeta y cada tarea su propio README con el objetivo, 
 | Fundamentos de la Nube | [Tarea 1.2 - TI en instituto](Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube/Tarea-1.2-TI-en-Instituto) | ![Diseño](https://img.shields.io/badge/Dise%C3%B1o-232F3E?style=flat-square) ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Fundamentos de la Nube | [Tarea 2.1 - Cálculo de costes](Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube/Tarea-2.1-Calculo-de-Costes) | ![AWS](https://img.shields.io/badge/AWS%20Calculator-232F3E?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Fundamentos de la Nube | [Tarea 4.1 - Aula segura con AWS](Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube/Tarea-4.1-Aula-Segura-AWS) | ![VPC](https://img.shields.io/badge/VPC-8C4FFF?style=flat-square) ![S3](https://img.shields.io/badge/S3-569A31?style=flat-square) ![CloudWatch](https://img.shields.io/badge/CloudWatch-FF4F8B?style=flat-square) ![CLI](https://img.shields.io/badge/AWS%20CLI-232F3E?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
-| Fundamentos de la Nube | [Tarea 4.3 - IAM con Floci](Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube/Tarea-4.3-IAM-Floci) | ![IAM](https://img.shields.io/badge/IAM-DD344C?style=flat-square) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white) ![CLI](https://img.shields.io/badge/AWS%20CLI-232F3E?style=flat-square) | ![Realizada](https://img.shields.io/badge/Realizada-0366d6?style=flat-square) |
+| Fundamentos de la Nube | [Tarea 4.3 - IAM con Floci](Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube/Tarea-4.3-IAM-Floci) | ![IAM](https://img.shields.io/badge/IAM-DD344C?style=flat-square) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white) ![CLI](https://img.shields.io/badge/AWS%20CLI-232F3E?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Fundamentos de la Nube | [Lab 1 - Introducción a AWS IAM](Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube/Lab-1-Introduccion-IAM) | ![IAM](https://img.shields.io/badge/IAM-DD344C?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![S3](https://img.shields.io/badge/S3-569A31?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Bases de Datos y Almacenamiento | [Práctica 1.3 - Introducción a Amazon S3](Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube/Practica-1.3-Introduccion-S3) | ![S3](https://img.shields.io/badge/S3-569A31?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![IAM](https://img.shields.io/badge/IAM-DD344C?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Bases de Datos y Almacenamiento | [Actividad 3.4 - Sitio web estático en S3 (Tarea 1.7)](Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube/Actividad-3.4-Sitio-Web-Estatico-S3) | ![S3](https://img.shields.io/badge/S3-569A31?style=flat-square) ![CLI](https://img.shields.io/badge/AWS%20CLI-232F3E?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
@@ -86,12 +86,12 @@ Cada asignatura tiene su carpeta y cada tarea su propio README con el objetivo, 
 | Redes en la Nube | [Práctica 1 - Creación de redes públicas](Administracion-de-Redes-en-la-Nube/Practica-1-Redes-Publicas) | ![VPC](https://img.shields.io/badge/VPC-8C4FFF?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Redes en la Nube | [Práctica 3 - Creación de redes privadas](Administracion-de-Redes-en-la-Nube/Practica-3-Redes-Privadas) | ![VPC](https://img.shields.io/badge/VPC-8C4FFF?style=flat-square) ![NAT](https://img.shields.io/badge/NAT%20Gateway-8C4FFF?style=flat-square) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Redes en la Nube | [Práctica 4 - NAT Gateway regional](Administracion-de-Redes-en-la-Nube/Practica-4-NAT-Regional) | ![VPC](https://img.shields.io/badge/VPC-8C4FFF?style=flat-square) ![NAT](https://img.shields.io/badge/NAT-8C4FFF?style=flat-square) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
-| Redes en la Nube | [Práctica 4 - Reglas encadenadas](Administracion-de-Redes-en-la-Nube/Practica-4-Reglas-Encadenadas) | ![VPC](https://img.shields.io/badge/VPC-8C4FFF?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![CloudFormation](https://img.shields.io/badge/CloudFormation-FF4F8B?style=flat-square) | ![Realizada](https://img.shields.io/badge/Realizada-0366d6?style=flat-square) |
-| Redes en la Nube | [Práctica 5 - ACLs personalizadas](Administracion-de-Redes-en-la-Nube/Practica-5-ACLs-Personalizadas) | ![VPC](https://img.shields.io/badge/VPC-8C4FFF?style=flat-square) ![NACL](https://img.shields.io/badge/NACL-8C4FFF?style=flat-square) ![CloudFormation](https://img.shields.io/badge/CloudFormation-FF4F8B?style=flat-square) | ![Realizada](https://img.shields.io/badge/Realizada-0366d6?style=flat-square) |
+| Redes en la Nube | [Práctica 4 - Reglas encadenadas](Administracion-de-Redes-en-la-Nube/Practica-4-Reglas-Encadenadas) | ![VPC](https://img.shields.io/badge/VPC-8C4FFF?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![CloudFormation](https://img.shields.io/badge/CloudFormation-FF4F8B?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
+| Redes en la Nube | [Práctica 5 - ACLs personalizadas](Administracion-de-Redes-en-la-Nube/Practica-5-ACLs-Personalizadas) | ![VPC](https://img.shields.io/badge/VPC-8C4FFF?style=flat-square) ![NACL](https://img.shields.io/badge/NACL-8C4FFF?style=flat-square) ![CloudFormation](https://img.shields.io/badge/CloudFormation-FF4F8B?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Despliegue de Servicios | [Práctica 1 - Despliegue con CI/CD](Despliegue-de-Servicios-Administrados-en-la-Nube/Practica-1-Despliegue-CICD) · **código en su propio repositorio: [login-app-cicd](https://github.com/PauLopNun/login-app-cicd)** | ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) ![S3](https://img.shields.io/badge/S3-569A31?style=flat-square) ![Jest](https://img.shields.io/badge/Jest-C21325?style=flat-square&logo=jest&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Despliegue de Servicios | [Práctica 2 - ELB Blue/Green y Canary](Despliegue-de-Servicios-Administrados-en-la-Nube/Practica-2-ELB-Blue-Green-Canary) | ![ELB](https://img.shields.io/badge/ELB-8C4FFF?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Despliegue de Servicios | [Práctica 4 - Recogida de datos con Prometheus](Despliegue-de-Servicios-Administrados-en-la-Nube/Practica-4-Prometheus) | ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![SNS](https://img.shields.io/badge/SNS-FF4F8B?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
-| Despliegue de Servicios | [Práctica 6 - Athena](Despliegue-de-Servicios-Administrados-en-la-Nube/Practica-6-Athena) | ![Athena](https://img.shields.io/badge/Athena-8C4FFF?style=flat-square) ![S3](https://img.shields.io/badge/S3-569A31?style=flat-square) ![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white) | ![Realizada](https://img.shields.io/badge/Realizada-0366d6?style=flat-square) |
+| Despliegue de Servicios | [Práctica 6 - Athena](Despliegue-de-Servicios-Administrados-en-la-Nube/Practica-6-Athena) | ![Athena](https://img.shields.io/badge/Athena-8C4FFF?style=flat-square) ![S3](https://img.shields.io/badge/S3-569A31?style=flat-square) ![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Despliegue de Servicios | [Tarea 3.2 - Visualización de datos con Grafana](Despliegue-de-Servicios-Administrados-en-la-Nube/Tarea-3.2-Grafana) | ![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white) ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 
 </div>
@@ -143,26 +143,31 @@ Guía de estudio de las **4 quests** del AWS GameDay de Unicorn.Rentals hecho en
 ```text
 .
 ├── Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube/
+│   ├── Lab-1-Introduccion-IAM/
 │   ├── Tarea-1.1-Centros-de-Datos/
 │   ├── Tarea-1.2-TI-en-Instituto/
 │   ├── Tarea-2.1-Calculo-de-Costes/
 │   ├── Tarea-4.1-Aula-Segura-AWS/
 │   └── Tarea-4.3-IAM-Floci/
 ├── Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube/
-│   ├── Practica-1.3-Introduccion-S3/
 │   ├── Actividad-3.4-Sitio-Web-Estatico-S3/
-│   ├── Practica-1.8-S3-Access-Points/
+│   ├── Actividad-4.2-Modificar-Volumen-EBS/
 │   ├── Laboratorio-4-Trabajar-con-EBS/
-│   └── Actividad-4.2-Modificar-Volumen-EBS/
+│   ├── Practica-1.3-Introduccion-S3/
+│   ├── Practica-1.8-S3-Access-Points/
+│   └── Tarea-2.3-AWS-Backup/
 ├── Administracion-de-Recursos-de-Computacion-en-la-Nube/
+│   ├── Actividad-1.7-Plantilla-LAMP-EIP-SSM/
+│   │   ├── README.md
+│   │   ├── enunciado.md
+│   │   ├── scripts/
+│   │   ├── capturas/
+│   │   └── entrega/
+│   ├── Actividad-2.1-Alarmas-CloudWatch/
 │   ├── Tarea-1.1-Cambiar-Tipo-Instancia/
 │   ├── Tarea-1.2-WordPress-Dos-Capas/
-│   └── Actividad-1.7-Plantilla-LAMP-EIP-SSM/
-│       ├── README.md
-│       ├── enunciado.md
-│       ├── scripts/
-│       ├── capturas/
-│       └── entrega/
+│   ├── Tarea-1.3-Despliegue-Reproducible-Webmin/
+│   └── Tarea-2.1-Monitorizacion-Reproducible/
 ├── Administracion-de-Redes-en-la-Nube/
 │   ├── Practica-1-Redes-Publicas/
 │   ├── Practica-1-Scripts-Crear-VPC/
