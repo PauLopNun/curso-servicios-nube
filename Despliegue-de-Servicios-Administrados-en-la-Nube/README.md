@@ -18,6 +18,7 @@ Despliegue de aplicaciones sobre servicios administrados de AWS.
 | [Práctica 2 - ELB Blue/Green y Canary](Practica-2-ELB-Blue-Green-Canary) | Balanceador de red con cambio de versión blue a green y balanceador de aplicaciones con pesos (Canary), todo con la AWS CLI |
 | [Práctica 4 - Recogida de datos con Prometheus](Practica-4-Prometheus) | Node Exporter y Prometheus en EC2, consultas PromQL, descubrimiento por etiquetas, alertas y Alertmanager con avisos por correo a través de SNS |
 | [Tarea 3.2 - Visualización de datos con Grafana](Tarea-3.2-Grafana) | Dashboard de Grafana sobre Prometheus con tres alertas (CPU, memoria y disco) provocadas y resueltas |
+| [Práctica 6 - Athena](Practica-6-Athena) | Consultas SQL con Athena sobre CSV en S3 obtenidos de Grafana y Prometheus |
 
 ---
 
