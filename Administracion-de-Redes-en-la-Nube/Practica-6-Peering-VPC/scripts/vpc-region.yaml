@@ -1,0 +1,99 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Practica 6 - Peering. VPC con una subred publica y una EC2 (equivale al asistente VPC y mas con una subred publica).
+
+Parameters:
+  Letra:
+    Type: String
+    Description: Letra de la VPC (A, B, C o D)
+  CidrVpc:
+    Type: String
+  CidrSubred:
+    Type: String
+  Clave:
+    Type: String
+    Default: key-pln
+  Ami:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref CidrVpc
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{ Key: Name, Value: !Sub "vpc-${Letra}" }]
+
+  Igw:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{ Key: Name, Value: !Sub "igw-pln-${Letra}" }]
+
+  IgwAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref Igw
+
+  SubredPublica:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Ref CidrSubred
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: true
+      Tags: [{ Key: Name, Value: !Sub "sub-pln-${Letra}-publica" }]
+
+  TablaRutas:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{ Key: Name, Value: !Sub "rtb-pln-${Letra}-publica" }]
+
+  RutaInternet:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttach
+    Properties:
+      RouteTableId: !Ref TablaRutas
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Igw
+
+  AsocTabla:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredPublica
+      RouteTableId: !Ref TablaRutas
+
+  # Sin reglas de entrada: las de ICMP (paso 6) y SSH (ejercicio 1) se anaden despues
+  Grupo:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub "sec-pln-${Letra}"
+      GroupDescription: !Sub "Grupo de la EC2 de vpc-${Letra}"
+      VpcId: !Ref Vpc
+      Tags: [{ Key: Name, Value: !Sub "sec-pln-${Letra}" }]
+
+  Instancia:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      KeyName: !Ref Clave
+      SubnetId: !Ref SubredPublica
+      SecurityGroupIds: [!Ref Grupo]
+      Tags: [{ Key: Name, Value: !Sub "EC2-${Letra}" }]
+
+Outputs:
+  VpcId:
+    Value: !Ref Vpc
+  TablaRutas:
+    Value: !Ref TablaRutas
+  Grupo:
+    Value: !Ref Grupo
+  IpPrivada:
+    Value: !GetAtt Instancia.PrivateIp
+  IpPublica:
+    Value: !GetAtt Instancia.PublicIp
+  DnsPrivado:
+    Value: !GetAtt Instancia.PrivateDnsName

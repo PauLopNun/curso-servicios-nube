@@ -20,6 +20,7 @@ Diseño de redes en AWS: VPC, subredes, direccionamiento, Internet Gateway, tabl
 | [Práctica 4 - NAT Gateway regional](Practica-4-NAT-Regional) | Un único NAT regional para subredes privadas en varias zonas, expansión automática y AWS CLI |
 | [Práctica 4 - Reglas encadenadas](Practica-4-Reglas-Encadenadas) | Bastión y servidor de aplicación con grupos de seguridad encadenados y reenvío de agente SSH |
 | [Práctica 5 - ACLs personalizadas](Practica-5-ACLs-Personalizadas) | Grupos de seguridad con estado frente a NACL sin estado, comprobado con ping |
+| [Práctica 6 - Peering Connection entre VPCs](Practica-6-Peering-VPC) | Interconexión entre N. Virginia y Oregón, SSH privado entre regiones, no transitividad, grupos referenciados y malla de 4 VPC |
 | [Scripting con Boto3](Scripting-Boto3) | Scripts en Python para comprobar la conexión, crear y eliminar una VPC con un EC2, listar y terminar instancias y controlar el gasto |
 
 ---
