@@ -1,0 +1,247 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Actividad 2.6 - ALB alb-web con tg-web (80) y tg-api (8080), web-a y web-b en dos zonas y seguridad encadenada
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC predeterminada
+  SubnetA:
+    Type: AWS::EC2::Subnet::Id
+    Description: Subred de us-east-1a
+  SubnetB:
+    Type: AWS::EC2::Subnet::Id
+    Description: Subred de us-east-1b
+  RangoAula:
+    Type: String
+    Default: 213.0.86.0/23
+    Description: Rango del instituto para SSH
+  Propietario:
+    Type: String
+    Default: PLN
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/26.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+
+Resources:
+  # Parte 1: grupos de seguridad
+  AlbSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: alb-sg
+      GroupDescription: Balanceador web
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+          Description: HTTP desde Internet
+      Tags:
+        - { Key: Name, Value: alb-sg }
+        - { Key: Proyecto, Value: UD02 }
+        - { Key: Propietario, Value: !Ref Propietario }
+
+  # Estado final: sin HTTP directo desde el aula (parte 6) y con 8080 desde el ALB (parte 7)
+  WebSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: web-sg
+      GroupDescription: Servidores web
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref RangoAula
+          Description: SSH desde el aula
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref AlbSg
+          Description: HTTP desde el ALB
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourceSecurityGroupId: !Ref AlbSg
+          Description: API desde el ALB
+      Tags:
+        - { Key: Name, Value: web-sg }
+        - { Key: Proyecto, Value: UD02 }
+        - { Key: Propietario, Value: !Ref Propietario }
+
+  # Parte 2: dos servidores web con IMDSv2 obligatorio
+  WebLt:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: lau-pln-web
+      LaunchTemplateData:
+        ImageId: !Ref AmiId
+        InstanceType: t3.micro
+        KeyName: vockey
+        IamInstanceProfile:
+          Name: LabInstanceProfile
+        MetadataOptions:
+          HttpTokens: required
+          HttpEndpoint: enabled
+        UserData:
+          Fn::Base64: |
+            #!/bin/bash
+            apt-get update -y
+            apt-get install -y apache2
+            # Metadatos con IMDSv2: primero el token y después las consultas
+            TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token \
+              -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+            md() { curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
+              http://169.254.169.254/latest/meta-data/$1; }
+            ID=$(md instance-id)
+            AZ=$(md placement/availability-zone)
+            IP=$(md local-ipv4)
+            # Sitio principal (puerto 80)
+            cat > /var/www/html/index.html <<EOF
+            <!DOCTYPE html>
+            <html><head><meta charset="utf-8"><title>Servidor web</title></head>
+            <body style="font-family:sans-serif">
+            <h1>Servidor web</h1>
+            <p>Instancia: <b>$ID</b><br>Zona: <b>$AZ</b><br>IP privada: <b>$IP</b></p>
+            </body></html>
+            EOF
+            echo OK > /var/www/html/health.html
+            # Segundo servicio (puerto 8080)
+            mkdir -p /var/www/api/api
+            echo "{\"servicio\": \"api\", \"instancia\": \"$ID\", \"zona\": \"$AZ\"}" \
+              > /var/www/api/api/info.json
+            echo OK > /var/www/api/api/health.html
+            echo "Listen 8080" >> /etc/apache2/ports.conf
+            cat > /etc/apache2/sites-available/api.conf <<EOF
+            <VirtualHost *:8080>
+                DocumentRoot /var/www/api
+            </VirtualHost>
+            EOF
+            a2ensite api
+            systemctl restart apache2
+
+  WebA:
+    Type: AWS::EC2::Instance
+    Properties:
+      LaunchTemplate:
+        LaunchTemplateId: !Ref WebLt
+        Version: !GetAtt WebLt.LatestVersionNumber
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          SubnetId: !Ref SubnetA
+          AssociatePublicIpAddress: true
+          GroupSet: [!Ref WebSg]
+      Tags:
+        - { Key: Name, Value: web-a }
+        - { Key: Proyecto, Value: UD02 }
+        - { Key: Propietario, Value: !Ref Propietario }
+
+  WebB:
+    Type: AWS::EC2::Instance
+    Properties:
+      LaunchTemplate:
+        LaunchTemplateId: !Ref WebLt
+        Version: !GetAtt WebLt.LatestVersionNumber
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          SubnetId: !Ref SubnetB
+          AssociatePublicIpAddress: true
+          GroupSet: [!Ref WebSg]
+      Tags:
+        - { Key: Name, Value: web-b }
+        - { Key: Proyecto, Value: UD02 }
+        - { Key: Propietario, Value: !Ref Propietario }
+
+  # Parte 3: grupo de destino y balanceador
+  TgWeb:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: tg-web
+      TargetType: instance
+      Protocol: HTTP
+      ProtocolVersion: HTTP1
+      Port: 80
+      VpcId: !Ref VpcId
+      HealthCheckProtocol: HTTP
+      HealthCheckPath: /health.html
+      HealthCheckPort: traffic-port
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 2
+      HealthCheckTimeoutSeconds: 5
+      HealthCheckIntervalSeconds: 10
+      Matcher: { HttpCode: '200' }
+      Targets:
+        - { Id: !Ref WebA, Port: 80 }
+        - { Id: !Ref WebB, Port: 80 }
+      Tags:
+        - { Key: Proyecto, Value: UD02 }
+        - { Key: Propietario, Value: !Ref Propietario }
+
+  AlbWeb:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: alb-web
+      Type: application
+      Scheme: internet-facing
+      IpAddressType: ipv4
+      Subnets: [!Ref SubnetA, !Ref SubnetB]
+      SecurityGroups: [!Ref AlbSg]
+      Tags:
+        - { Key: Proyecto, Value: UD02 }
+        - { Key: Propietario, Value: !Ref Propietario }
+
+  Http80:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref AlbWeb
+      Protocol: HTTP
+      Port: 80
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref TgWeb
+
+  # Parte 7: segundo grupo de destino en 8080 y regla /api/*
+  TgApi:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: tg-api
+      TargetType: instance
+      Protocol: HTTP
+      ProtocolVersion: HTTP1
+      Port: 8080
+      VpcId: !Ref VpcId
+      HealthCheckProtocol: HTTP
+      HealthCheckPath: /api/health.html
+      HealthCheckPort: traffic-port
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 2
+      HealthCheckTimeoutSeconds: 5
+      HealthCheckIntervalSeconds: 10
+      Matcher: { HttpCode: '200' }
+      Targets:
+        - { Id: !Ref WebA, Port: 8080 }
+        - { Id: !Ref WebB, Port: 8080 }
+      Tags:
+        - { Key: Proyecto, Value: UD02 }
+        - { Key: Propietario, Value: !Ref Propietario }
+
+  ReglaApi:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Http80
+      Priority: 10
+      Conditions:
+        - Field: path-pattern
+          PathPatternConfig:
+            Values: ['/api/*']
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref TgApi
+
+Outputs:
+  DnsAlb:
+    Value: !GetAtt AlbWeb.DNSName
+  IpWebA:
+    Value: !GetAtt WebA.PublicIp
+  IpWebB:
+    Value: !GetAtt WebB.PublicIp
