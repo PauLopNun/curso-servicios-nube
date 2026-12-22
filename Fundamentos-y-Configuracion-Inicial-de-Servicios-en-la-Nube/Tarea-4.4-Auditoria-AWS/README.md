@@ -5,7 +5,7 @@
 ![IAM](https://img.shields.io/badge/AWS-IAM-DD344C?style=for-the-badge&logoColor=white)
 ![CloudWatch](https://img.shields.io/badge/AWS-CloudWatch-FF4F8B?style=for-the-badge&logoColor=white)
 ![CloudTrail](https://img.shields.io/badge/AWS-CloudTrail-E7157B?style=for-the-badge&logoColor=white)
-![Estado](https://img.shields.io/badge/Estado-Realizada-0366d6?style=for-the-badge)
+![Estado](https://img.shields.io/badge/Estado-Entregada-2ea44f?style=for-the-badge)
 
 **Permisos, grupos de seguridad, red, disco, CPU y registro de tres servidores**
 
