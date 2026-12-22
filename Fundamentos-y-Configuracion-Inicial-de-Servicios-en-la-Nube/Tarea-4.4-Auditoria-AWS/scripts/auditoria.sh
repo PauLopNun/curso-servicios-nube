@@ -4,11 +4,11 @@ set -euo pipefail
 export AWS_PAGER=""
 
 iam() {
-  local arn=arn:aws:iam::aws:policy/IAMReadOnlyAccess   # ReadOnlyAccess no cabe en el simulador
+  local arn=arn:aws:iam::aws:policy/ReadOnlyAccess
   aws iam get-policy-version --policy-arn $arn --query PolicyVersion.Document --output json \
     --version-id "$(aws iam get-policy --policy-arn $arn --query Policy.DefaultVersionId --output text)" \
-    | jq -c . > /tmp/iam-lectura.json
-  aws iam simulate-custom-policy --policy-input-list file:///tmp/iam-lectura.json \
+    | jq -c "[tojson]" > /tmp/politicas.json
+  aws iam simulate-custom-policy --policy-input-list file:///tmp/politicas.json \
     --action-names iam:ListGroups iam:GetRolePolicy iam:DeleteGroup iam:DeleteRolePolicy \
     --query 'EvaluationResults[].{Accion:EvalActionName,Decision:EvalDecision,Coincidencias:length(MatchedStatements)}' \
     --output table
