@@ -1,0 +1,109 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Tarea 4.4 - Entorno para auditar - servidor web, host bastion y SQL Server
+
+Parameters:
+  Ami:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties: {CidrBlock: 10.40.0.0/16, EnableDnsHostnames: true, Tags: [{Key: Name, Value: Lab VPC}]}
+  IGW: {Type: AWS::EC2::InternetGateway}
+  IGWAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref VPC, InternetGatewayId: !Ref IGW}
+  Subred:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref VPC, CidrBlock: 10.40.1.0/24, MapPublicIpOnLaunch: true, Tags: [{Key: Name, Value: Lab Subnet}]}
+  RT:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VPC}
+  Ruta:
+    Type: AWS::EC2::Route
+    DependsOn: IGWAttach
+    Properties: {RouteTableId: !Ref RT, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref IGW}
+  RTAsoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref Subred, RouteTableId: !Ref RT}
+
+  BastionSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: SSH y RDP solo desde la red de administracion
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: 10.10.10.0/24}
+        - {IpProtocol: tcp, FromPort: 3389, ToPort: 3389, CidrIp: 10.10.10.0/24}
+      Tags: [{Key: Name, Value: BastionSG}]
+  WebServerSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Web desde la red interna y RDP desde el bastion
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 10.10.10.0/24}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 10.10.10.0/24}
+        - {IpProtocol: tcp, FromPort: 3389, ToPort: 3389, SourceSecurityGroupId: !Ref BastionSG}
+      Tags: [{Key: Name, Value: WebServerSG}]
+  SQLSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: SQL solo desde el servidor web y RDP desde el bastion
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 1433, ToPort: 1433, SourceSecurityGroupId: !Ref WebServerSG}
+        - {IpProtocol: tcp, FromPort: 3389, ToPort: 3389, SourceSecurityGroupId: !Ref BastionSG}
+      Tags: [{Key: Name, Value: SQLSG}]
+
+  WebServer:
+    Type: AWS::EC2::Instance
+    DependsOn: [Ruta, RTAsoc]
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      SubnetId: !Ref Subred
+      SecurityGroupIds: [!Ref WebServerSG]
+      IamInstanceProfile: LabInstanceProfile
+      Monitoring: true
+      Tags: [{Key: Name, Value: Web Server}]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          # carga de distinta duracion para que la grafica de CPU tenga algo que ver
+          sleep 240; timeout 420 sh -c 'yes > /dev/null'
+
+  Bastion:
+    Type: AWS::EC2::Instance
+    DependsOn: [Ruta, RTAsoc]
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      SubnetId: !Ref Subred
+      SecurityGroupIds: [!Ref BastionSG]
+      IamInstanceProfile: LabInstanceProfile
+      Monitoring: true
+      Tags: [{Key: Name, Value: Bastion Host}]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          # carga de distinta duracion para que la grafica de CPU tenga algo que ver
+          sleep 240; timeout 120 sh -c 'yes > /dev/null'
+
+  SqlServer:
+    Type: AWS::EC2::Instance
+    DependsOn: [Ruta, RTAsoc]
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      SubnetId: !Ref Subred
+      SecurityGroupIds: [!Ref SQLSG]
+      IamInstanceProfile: LabInstanceProfile
+      Monitoring: true
+      Tags: [{Key: Name, Value: SQL Server}]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          # carga de distinta duracion para que la grafica de CPU tenga algo que ver
+          sleep 240; timeout 240 sh -c 'yes > /dev/null'

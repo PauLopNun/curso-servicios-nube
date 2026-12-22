@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DescribeProd",
+      "Effect": "Allow",
+      "Action": ["ec2:Describe*", "rds:Describe*"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ManageProd",
+      "Effect": "Allow",
+      "Action": ["ec2:StopInstances", "ec2:TerminateInstances"],
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Condition": { "StringEquals": { "aws:ResourceTag/Entorno": "pruebas" } }
+    }
+  ]
+}
