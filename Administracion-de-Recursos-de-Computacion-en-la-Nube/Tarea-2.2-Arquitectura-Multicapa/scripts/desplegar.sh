@@ -17,10 +17,11 @@ aws autoscaling create-auto-scaling-group --auto-scaling-group-name WP-ASG \
   --target-group-arns "$(exporta t22-tg)" \
   --health-check-type ELB --health-check-grace-period 300
 
-aws autoscaling put-scaling-policy --auto-scaling-group-name WP-ASG \
+# La primera vez en una cuenta, el rol de servicio de Auto Scaling tarda un poco en estar listo
+until aws autoscaling put-scaling-policy --auto-scaling-group-name WP-ASG \
   --policy-name cpu-50 --policy-type TargetTrackingScaling \
   --target-tracking-configuration \
   '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},"TargetValue":50}' \
-  --query PolicyARN --output text
+  --query PolicyARN --output text; do sleep 15; done
 
 echo "WordPress: http://$(exporta t22-alb-dns)"
