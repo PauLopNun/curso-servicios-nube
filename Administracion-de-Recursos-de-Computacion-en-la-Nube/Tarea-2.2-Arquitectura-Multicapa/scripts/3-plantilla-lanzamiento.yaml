@@ -50,7 +50,7 @@ Resources:
               if [ ! -f /var/www/html/.instalado ]; then
                 DB=$(aws secretsmanager get-secret-value --secret-id ${DbSecret} --query SecretString --output text)
                 WP="php -d memory_limit=512M /usr/local/bin/wp --allow-root --path=/var/www/html"
-                $WP core download --force
+                curl -sL https://wordpress.org/latest.tar.gz | tar xz --strip-components=1 -C /var/www/html
                 set +x
                 echo "$DB" | jq -r .password | $WP config create --force --dbname=WPDatabase \
                   --dbuser=admin --dbhost=${DbHost} --prompt=dbpass > /dev/null
@@ -58,8 +58,6 @@ Resources:
                   $WP core install --url=http://${Alb} --title="Tarea 2.2" --admin_user=pln \
                   --admin_email=pln@ejemplo.com --skip-email --prompt=admin_password > /dev/null
                 set -x
-                # Si aun no hay traduccion para esta version, se queda en ingles
-                $WP language core install es_ES --activate || true
                 chown -R apache:apache /var/www/html
                 $WP core is-installed && touch /var/www/html/.instalado
               fi
