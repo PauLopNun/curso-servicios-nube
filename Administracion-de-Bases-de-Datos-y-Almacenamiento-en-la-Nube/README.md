@@ -21,6 +21,7 @@ Almacenamiento de objetos y de bloques, bases de datos relacionales y NoSQL en A
 | UD04 | [Tarea 2.1 - Laboratorio 4 Working with EBS](Laboratorio-4-Trabajar-con-EBS) | Laboratorio de AWS Academy desde la consola: volumen EBS con ext3, snapshot y restauración en un volumen nuevo |
 | UD04 | [Actividad 4.2 - Modificación de un volumen EBS](Actividad-4.2-Modificar-Volumen-EBS) | Ampliar el volumen raíz de una instancia de 8 a 10 GB con la AWS CLI: snapshot, `modify-volume`, `growpart` y `xfs_growfs` |
 | UD04 | [Tarea 2.3 - AWS Backup](Tarea-2.3-AWS-Backup) | Laboratorio de SkillBuilder: almacén cifrado, copias bajo demanda de EC2, EFS y RDS, y plan cada hora con selección por etiqueta |
+| UD04 | [Tareas 4.2 y 4.3 - Aurora aprovisionado y serverless](Tarea-4.2-4.3-Aurora) | Clúster con escritor y lectores, y clúster serverless v2 con panel de CloudWatch y prueba de carga con `mysqlslap` |
 
 ---
 

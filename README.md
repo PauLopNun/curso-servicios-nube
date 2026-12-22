@@ -49,7 +49,7 @@ Cada asignatura tiene su carpeta y cada tarea su propio README con el objetivo, 
 | Asignatura | Carpeta | Tareas |
 |:--|:--|:-:|
 | **Fundamentos y Configuración Inicial de Servicios en la Nube** | [`Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube`](Fundamentos-y-Configuracion-Inicial-de-Servicios-en-la-Nube) | 6 |
-| **Administración de Bases de Datos y Almacenamiento en la Nube** | [`Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube`](Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube) | 6 |
+| **Administración de Bases de Datos y Almacenamiento en la Nube** | [`Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube`](Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube) | 7 |
 | **Administración de Recursos de Computación en la Nube** | [`Administracion-de-Recursos-de-Computacion-en-la-Nube`](Administracion-de-Recursos-de-Computacion-en-la-Nube) |7 |
 | **Administración de Redes en la Nube** | [`Administracion-de-Redes-en-la-Nube`](Administracion-de-Redes-en-la-Nube) | 7 |
 | **Despliegue de Servicios Administrados en la Nube** | [`Despliegue-de-Servicios-Administrados-en-la-Nube`](Despliegue-de-Servicios-Administrados-en-la-Nube) | 5 |
@@ -76,6 +76,7 @@ Cada asignatura tiene su carpeta y cada tarea su propio README con el objetivo, 
 | Bases de Datos y Almacenamiento | [Tarea 2.1 - Laboratorio 4 Working with EBS](Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube/Laboratorio-4-Trabajar-con-EBS) | ![EBS](https://img.shields.io/badge/EBS-FF9900?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![SSM](https://img.shields.io/badge/SSM-232F3E?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Bases de Datos y Almacenamiento | [Actividad 4.2 - Modificación de un volumen EBS](Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube/Actividad-4.2-Modificar-Volumen-EBS) | ![EBS](https://img.shields.io/badge/EBS-FF9900?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Bases de Datos y Almacenamiento | [Tarea 2.3 - AWS Backup](Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube/Tarea-2.3-AWS-Backup) | ![Backup](https://img.shields.io/badge/AWS%20Backup-3F8624?style=flat-square) ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![EFS](https://img.shields.io/badge/EFS-FF9900?style=flat-square) ![RDS](https://img.shields.io/badge/RDS-527FFF?style=flat-square) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
+| Bases de Datos y Almacenamiento | [Tareas 4.2 y 4.3 - Aurora aprovisionado y serverless](Administracion-de-Bases-de-Datos-y-Almacenamiento-en-la-Nube/Tarea-4.2-4.3-Aurora) | ![Aurora](https://img.shields.io/badge/Aurora-527FFF?style=flat-square) ![CloudWatch](https://img.shields.io/badge/CloudWatch-FF4F8B?style=flat-square) ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Recursos de Computación | [Tarea 1.1 - Cambiar el tipo de una instancia con AWS CLI](Administracion-de-Recursos-de-Computacion-en-la-Nube/Tarea-1.1-Cambiar-Tipo-Instancia) | ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
 | Recursos de Computación | [Actividad 1.7 - Plantilla LAMP, IP elástica y Session Manager](Administracion-de-Recursos-de-Computacion-en-la-Nube/Actividad-1.7-Plantilla-LAMP-EIP-SSM) | ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![SSM](https://img.shields.io/badge/SSM-232F3E?style=flat-square) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white) | ![No entregable](https://img.shields.io/badge/No%20entregable-6e7781?style=flat-square) |
 | Recursos de Computación | [Tarea 1.2 - WordPress en dos capas](Administracion-de-Recursos-de-Computacion-en-la-Nube/Tarea-1.2-WordPress-Dos-Capas) | ![EC2](https://img.shields.io/badge/EC2-FF9900?style=flat-square) ![WordPress](https://img.shields.io/badge/WordPress-21759B?style=flat-square&logo=wordpress&logoColor=white) ![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=flat-square&logo=mariadb&logoColor=white) | ![Entregada](https://img.shields.io/badge/Entregada-2ea44f?style=flat-square) |
@@ -157,7 +158,8 @@ Guía de estudio de las **4 quests** del AWS GameDay de Unicorn.Rentals hecho en
 │   ├── Laboratorio-4-Trabajar-con-EBS/
 │   ├── Practica-1.3-Introduccion-S3/
 │   ├── Practica-1.8-S3-Access-Points/
-│   └── Tarea-2.3-AWS-Backup/
+│   ├── Tarea-2.3-AWS-Backup/
+│   └── Tarea-4.2-4.3-Aurora/
 ├── Administracion-de-Recursos-de-Computacion-en-la-Nube/
 │   ├── Actividad-1.7-Plantilla-LAMP-EIP-SSM/
 │   │   ├── README.md
