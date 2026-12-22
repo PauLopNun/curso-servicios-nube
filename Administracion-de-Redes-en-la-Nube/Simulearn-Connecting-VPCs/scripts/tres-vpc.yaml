@@ -1,0 +1,153 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Connecting VPCs - Tres VPC sin conexion entre ellas, con una instancia en cada una
+
+Parameters:
+  Ami:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+
+  # ---------- central (10.10.0.0/16) ----------
+  VpcCentral:
+    Type: AWS::EC2::VPC
+    Properties: {CidrBlock: 10.10.0.0/16, EnableDnsHostnames: true, Tags: [{Key: Name, Value: vpc-central}]}
+  IgwCentral:
+    Type: AWS::EC2::InternetGateway
+  IgwAttachCentral:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref VpcCentral, InternetGatewayId: !Ref IgwCentral}
+  SubredCentral:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref VpcCentral, CidrBlock: 10.10.1.0/24, MapPublicIpOnLaunch: true, AvailabilityZone: us-east-1a, Tags: [{Key: Name, Value: subred-central}]}
+  RtCentral:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VpcCentral, Tags: [{Key: Name, Value: rt-central}]}
+  RutaInternetCentral:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttachCentral
+    Properties: {RouteTableId: !Ref RtCentral, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref IgwCentral}
+  RtAsocCentral:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubredCentral, RouteTableId: !Ref RtCentral}
+  SgCentral:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ICMP y HTTP solo desde las redes internas
+      VpcId: !Ref VpcCentral
+      SecurityGroupIngress:
+        - {IpProtocol: icmp, FromPort: -1, ToPort: -1, CidrIp: 10.0.0.0/8}
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 10.0.0.0/8}
+      Tags: [{Key: Name, Value: sg-central}]
+  Ec2Central:
+    Type: AWS::EC2::Instance
+    DependsOn: [RutaInternetCentral, RtAsocCentral]
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      SubnetId: !Ref SubredCentral
+      PrivateIpAddress: 10.10.1.10
+      SecurityGroupIds: [!Ref SgCentral]
+      IamInstanceProfile: LabInstanceProfile
+      Tags: [{Key: Name, Value: ec2-central}]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          mkdir -p /srv/web && echo "Servidor de central" > /srv/web/index.html
+          cd /srv/web && nohup python3 -m http.server 80 > /dev/null 2>&1 &
+
+  # ---------- ventas (10.20.0.0/16) ----------
+  VpcVentas:
+    Type: AWS::EC2::VPC
+    Properties: {CidrBlock: 10.20.0.0/16, EnableDnsHostnames: true, Tags: [{Key: Name, Value: vpc-ventas}]}
+  IgwVentas:
+    Type: AWS::EC2::InternetGateway
+  IgwAttachVentas:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref VpcVentas, InternetGatewayId: !Ref IgwVentas}
+  SubredVentas:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref VpcVentas, CidrBlock: 10.20.1.0/24, MapPublicIpOnLaunch: true, AvailabilityZone: us-east-1a, Tags: [{Key: Name, Value: subred-ventas}]}
+  RtVentas:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VpcVentas, Tags: [{Key: Name, Value: rt-ventas}]}
+  RutaInternetVentas:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttachVentas
+    Properties: {RouteTableId: !Ref RtVentas, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref IgwVentas}
+  RtAsocVentas:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubredVentas, RouteTableId: !Ref RtVentas}
+  SgVentas:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ICMP y HTTP solo desde las redes internas
+      VpcId: !Ref VpcVentas
+      SecurityGroupIngress:
+        - {IpProtocol: icmp, FromPort: -1, ToPort: -1, CidrIp: 10.0.0.0/8}
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 10.0.0.0/8}
+      Tags: [{Key: Name, Value: sg-ventas}]
+  Ec2Ventas:
+    Type: AWS::EC2::Instance
+    DependsOn: [RutaInternetVentas, RtAsocVentas]
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      SubnetId: !Ref SubredVentas
+      PrivateIpAddress: 10.20.1.10
+      SecurityGroupIds: [!Ref SgVentas]
+      IamInstanceProfile: LabInstanceProfile
+      Tags: [{Key: Name, Value: ec2-ventas}]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          mkdir -p /srv/web && echo "Servidor de ventas" > /srv/web/index.html
+          cd /srv/web && nohup python3 -m http.server 80 > /dev/null 2>&1 &
+
+  # ---------- finanzas (10.30.0.0/16) ----------
+  VpcFinanzas:
+    Type: AWS::EC2::VPC
+    Properties: {CidrBlock: 10.30.0.0/16, EnableDnsHostnames: true, Tags: [{Key: Name, Value: vpc-finanzas}]}
+  IgwFinanzas:
+    Type: AWS::EC2::InternetGateway
+  IgwAttachFinanzas:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref VpcFinanzas, InternetGatewayId: !Ref IgwFinanzas}
+  SubredFinanzas:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref VpcFinanzas, CidrBlock: 10.30.1.0/24, MapPublicIpOnLaunch: true, AvailabilityZone: us-east-1a, Tags: [{Key: Name, Value: subred-finanzas}]}
+  RtFinanzas:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VpcFinanzas, Tags: [{Key: Name, Value: rt-finanzas}]}
+  RutaInternetFinanzas:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttachFinanzas
+    Properties: {RouteTableId: !Ref RtFinanzas, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref IgwFinanzas}
+  RtAsocFinanzas:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubredFinanzas, RouteTableId: !Ref RtFinanzas}
+  SgFinanzas:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ICMP y HTTP solo desde las redes internas
+      VpcId: !Ref VpcFinanzas
+      SecurityGroupIngress:
+        - {IpProtocol: icmp, FromPort: -1, ToPort: -1, CidrIp: 10.0.0.0/8}
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 10.0.0.0/8}
+      Tags: [{Key: Name, Value: sg-finanzas}]
+  Ec2Finanzas:
+    Type: AWS::EC2::Instance
+    DependsOn: [RutaInternetFinanzas, RtAsocFinanzas]
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: t3.micro
+      SubnetId: !Ref SubredFinanzas
+      PrivateIpAddress: 10.30.1.10
+      SecurityGroupIds: [!Ref SgFinanzas]
+      IamInstanceProfile: LabInstanceProfile
+      Tags: [{Key: Name, Value: ec2-finanzas}]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          mkdir -p /srv/web && echo "Servidor de finanzas" > /srv/web/index.html
+          cd /srv/web && nohup python3 -m http.server 80 > /dev/null 2>&1 &

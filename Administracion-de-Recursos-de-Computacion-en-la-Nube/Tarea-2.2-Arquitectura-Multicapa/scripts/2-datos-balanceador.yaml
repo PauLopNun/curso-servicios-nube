@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Tarea 2.2 - Aurora con escritor y lector, EFS, grupo de destino y balanceador
+
+Resources:
+  SubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupName: aurorasubnetgroup
+      DBSubnetGroupDescription: Subredes de datos en dos zonas
+      SubnetIds: !Split [",", !ImportValue t22-datos]
+  Cluster:
+    Type: AWS::RDS::DBCluster
+    DeletionPolicy: Delete
+    Properties:
+      DBClusterIdentifier: mydbcluster
+      Engine: aurora-mysql
+      DatabaseName: WPDatabase
+      MasterUsername: admin
+      ManageMasterUserPassword: true
+      DBSubnetGroupName: !Ref SubnetGroup
+      VpcSecurityGroupIds: [!ImportValue t22-sg-rds]
+  Escritor:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceIdentifier: mydbcluster-instance-1
+      DBClusterIdentifier: !Ref Cluster
+      Engine: aurora-mysql
+      DBInstanceClass: db.t3.medium
+      AvailabilityZone: us-east-1a
+  Lector:
+    Type: AWS::RDS::DBInstance
+    DependsOn: Escritor
+    Properties:
+      DBInstanceIdentifier: mydbcluster-instance-2
+      DBClusterIdentifier: !Ref Cluster
+      Engine: aurora-mysql
+      DBInstanceClass: db.t3.medium
+      AvailabilityZone: us-east-1b
+
+  EFS:
+    Type: AWS::EFS::FileSystem
+    Properties:
+      Encrypted: true
+      FileSystemTags: [{Key: Name, Value: myWPEFS}]
+  MontajeA:
+    Type: AWS::EFS::MountTarget
+    Properties: {FileSystemId: !Ref EFS, SubnetId: !ImportValue t22-app-a, SecurityGroups: [!ImportValue t22-sg-efs]}
+  MontajeB:
+    Type: AWS::EFS::MountTarget
+    Properties: {FileSystemId: !Ref EFS, SubnetId: !ImportValue t22-app-b, SecurityGroups: [!ImportValue t22-sg-efs]}
+
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: myWPTargetGroup
+      VpcId: !ImportValue t22-vpc
+      Protocol: HTTP
+      Port: 80
+      HealthCheckPath: /wp-login.php
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 10
+      HealthCheckTimeoutSeconds: 50
+      HealthCheckIntervalSeconds: 60
+  ALB:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: myWPAppALB
+      Scheme: internet-facing
+      Subnets: !Split [",", !ImportValue t22-publicas]
+      SecurityGroups: [!ImportValue t22-sg-alb]
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref ALB
+      Port: 80
+      Protocol: HTTP
+      DefaultActions: [{Type: forward, TargetGroupArn: !Ref TargetGroup}]
+
+Outputs:
+  DbHost: {Value: !GetAtt Cluster.Endpoint.Address, Export: {Name: t22-db-host}}
+  DbSecret: {Value: !GetAtt Cluster.MasterUserSecret.SecretArn, Export: {Name: t22-db-secreto}}
+  EfsId: {Value: !Ref EFS, Export: {Name: t22-efs}}
+  AlbDns: {Value: !GetAtt ALB.DNSName, Export: {Name: t22-alb-dns}}
+  TargetGroupArn: {Value: !Ref TargetGroup, Export: {Name: t22-tg}}

@@ -1,0 +1,144 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Tarea 2.2 - Red en dos zonas, una NAT por zona y grupos de seguridad encadenados
+
+Resources:
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags: [{Key: Name, Value: LabVPC}]
+  IGW:
+    Type: AWS::EC2::InternetGateway
+  IGWAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref VPC, InternetGatewayId: !Ref IGW}
+
+  PublicA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.0.0.0/24
+      AvailabilityZone: us-east-1a
+      Tags: [{Key: Name, Value: PublicSubnetA}]
+  PublicB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: us-east-1b
+      Tags: [{Key: Name, Value: PublicSubnetB}]
+  AppA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: us-east-1a
+      Tags: [{Key: Name, Value: AppSubnetA}]
+  AppB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.0.3.0/24
+      AvailabilityZone: us-east-1b
+      Tags: [{Key: Name, Value: AppSubnetB}]
+  DataA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.0.4.0/24
+      AvailabilityZone: us-east-1a
+      Tags: [{Key: Name, Value: DatabaseSubnetA}]
+  DataB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.0.5.0/24
+      AvailabilityZone: us-east-1b
+      Tags: [{Key: Name, Value: DatabaseSubnetB}]
+
+  EipA: {Type: AWS::EC2::EIP, DependsOn: IGWAttach, Properties: {Domain: vpc}}
+  EipB: {Type: AWS::EC2::EIP, DependsOn: IGWAttach, Properties: {Domain: vpc}}
+  NatA:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      SubnetId: !Ref PublicA
+      AllocationId: !GetAtt EipA.AllocationId
+      Tags: [{Key: Name, Value: NatA}]
+  NatB:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      SubnetId: !Ref PublicB
+      AllocationId: !GetAtt EipB.AllocationId
+      Tags: [{Key: Name, Value: NatB}]
+
+  RtPublic:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VPC, Tags: [{Key: Name, Value: RtPublica}]}
+  RtPrivA:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VPC, Tags: [{Key: Name, Value: RtPrivadaA}]}
+  RtPrivB:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref VPC, Tags: [{Key: Name, Value: RtPrivadaB}]}
+  RutaPublica:
+    Type: AWS::EC2::Route
+    DependsOn: IGWAttach
+    Properties: {RouteTableId: !Ref RtPublic, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref IGW}
+  RutaPrivA:
+    Type: AWS::EC2::Route
+    Properties: {RouteTableId: !Ref RtPrivA, DestinationCidrBlock: 0.0.0.0/0, NatGatewayId: !Ref NatA}
+  RutaPrivB:
+    Type: AWS::EC2::Route
+    Properties: {RouteTableId: !Ref RtPrivB, DestinationCidrBlock: 0.0.0.0/0, NatGatewayId: !Ref NatB}
+  AsPubA: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {SubnetId: !Ref PublicA, RouteTableId: !Ref RtPublic}}
+  AsPubB: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {SubnetId: !Ref PublicB, RouteTableId: !Ref RtPublic}}
+  AsAppA: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {SubnetId: !Ref AppA, RouteTableId: !Ref RtPrivA}}
+  AsAppB: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {SubnetId: !Ref AppB, RouteTableId: !Ref RtPrivB}}
+  AsDataA: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {SubnetId: !Ref DataA, RouteTableId: !Ref RtPrivA}}
+  AsDataB: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {SubnetId: !Ref DataB, RouteTableId: !Ref RtPrivB}}
+
+  AlbSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Balanceador - HTTP desde Internet
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+      Tags: [{Key: Name, Value: AlbSecurityGroup}]
+  AppSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Servidores WordPress - HTTP solo desde el balanceador
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, SourceSecurityGroupId: !Ref AlbSG}
+      Tags: [{Key: Name, Value: AppInstanceSecurityGroup}]
+  RdsSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Aurora - MySQL solo desde los servidores
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 3306, ToPort: 3306, SourceSecurityGroupId: !Ref AppSG}
+      Tags: [{Key: Name, Value: RDSSecurityGroup}]
+  EfsSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: EFS - NFS solo desde los servidores
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 2049, ToPort: 2049, SourceSecurityGroupId: !Ref AppSG}
+      Tags: [{Key: Name, Value: EFSMountTargetSecurityGroup}]
+
+Outputs:
+  VpcId: {Value: !Ref VPC, Export: {Name: t22-vpc}}
+  PublicSubnets: {Value: !Join [",", [!Ref PublicA, !Ref PublicB]], Export: {Name: t22-publicas}}
+  AppA: {Value: !Ref AppA, Export: {Name: t22-app-a}}
+  AppB: {Value: !Ref AppB, Export: {Name: t22-app-b}}
+  DataSubnets: {Value: !Join [",", [!Ref DataA, !Ref DataB]], Export: {Name: t22-datos}}
+  AlbSG: {Value: !Ref AlbSG, Export: {Name: t22-sg-alb}}
+  AppSG: {Value: !Ref AppSG, Export: {Name: t22-sg-app}}
+  RdsSG: {Value: !Ref RdsSG, Export: {Name: t22-sg-rds}}
+  EfsSG: {Value: !Ref EfsSG, Export: {Name: t22-sg-efs}}

@@ -1,0 +1,73 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Tarea 2.2 - Plantilla de lanzamiento de los servidores WordPress
+
+Parameters:
+  Ami:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  AdminWordPress:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: t22-wordpress-admin
+      GenerateSecretString: {PasswordLength: 24, ExcludePunctuation: true}
+
+  LabLaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: LabLaunchTemplate
+      LaunchTemplateData:
+        ImageId: !Ref Ami
+        InstanceType: t3.small
+        IamInstanceProfile: {Name: LabInstanceProfile}
+        SecurityGroupIds: [!ImportValue t22-sg-app]
+        MetadataOptions: {HttpTokens: required}
+        TagSpecifications:
+          - ResourceType: instance
+            Tags: [{Key: Name, Value: WP-ASG}]
+        UserData:
+          Fn::Base64: !Sub
+            - |
+              #!/bin/bash -x
+              export HOME=/root AWS_DEFAULT_REGION=${AWS::Region}
+              dnf install -y httpd php php-mysqlnd php-gd php-xml php-mbstring mariadb105 amazon-efs-utils jq
+
+              # WordPress vive en EFS: los dos servidores ven los mismos archivos
+              for i in $(seq 20); do
+                mount -t efs -o tls ${Efs}:/ /var/www/html && break
+                sleep 10
+              done
+              mountpoint -q /var/www/html || exit 1
+              echo "${Efs}:/ /var/www/html efs _netdev,tls 0 0" >> /etc/fstab
+
+              curl -sLo /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+              chmod +x /usr/local/bin/wp
+
+              # Solo instala el primero que coge el bloqueo; el otro espera y ve que ya esta
+              exec 9>/var/www/html/.instalacion.lock
+              flock 9
+              if [ ! -f /var/www/html/.instalado ]; then
+                DB=$(aws secretsmanager get-secret-value --secret-id ${DbSecret} --query SecretString --output text)
+                WP="/usr/local/bin/wp --allow-root --path=/var/www/html"
+                $WP core download --locale=es_ES --force
+                set +x
+                echo "$DB" | jq -r .password | $WP config create --force --dbname=WPDatabase \
+                  --dbuser=admin --dbhost=${DbHost} --prompt=dbpass > /dev/null
+                aws secretsmanager get-secret-value --secret-id ${Admin} --query SecretString --output text |
+                  $WP core install --url=http://${Alb} --title="Tarea 2.2" --admin_user=pln \
+                  --admin_email=pln@ejemplo.com --skip-email --prompt=admin_password > /dev/null
+                set -x
+                chown -R apache:apache /var/www/html
+                $WP core is-installed && touch /var/www/html/.instalado
+              fi
+              flock -u 9
+              systemctl enable --now httpd php-fpm
+            - Efs: !ImportValue t22-efs
+              DbSecret: !ImportValue t22-db-secreto
+              DbHost: !ImportValue t22-db-host
+              Alb: !ImportValue t22-alb-dns
+              Admin: !Ref AdminWordPress
+
+Outputs:
+  LaunchTemplateId: {Value: !Ref LabLaunchTemplate}
